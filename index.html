@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b3f"><meta name="description" content="MSB Akademi Duyurular Merkezi">
+<title>Duyurular Merkezi | MSB Akademi</title><link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">MSB</span><span><strong>MSB AKADEMİ</strong><small>DUYURULAR MERKEZİ</small></span></a><span class="top-note">BİLGİLENDİRME PLATFORMU</span></header>
+<main class="container">
+<section class="welcome"><div class="eyebrow">HABERDAR OLUN</div><h1>Duyurular Merkezi</h1><p>Eğitim, etkinlik ve platform bilgilendirmelerini tek noktadan takip edin.</p><div class="welcome-meta"><span class="live-dot"></span>Duyuru panosu <span id="lastUpdated"></span></div></section>
+<section class="pinned-section" id="pinnedSection" hidden><div class="section-heading"><div><span class="eyebrow">ÖNCELİKLİ BİLGİ</span><h2>Öne Çıkan Duyuru</h2></div></div><div id="pinnedAnnouncement"></div></section>
+<section class="toolbar" aria-label="Duyuruları filtrele"><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Duyurularda ara..." autocomplete="off"><kbd>/</kbd></label><div class="filters"><label class="sr-only" for="categoryFilter">Kategori</label><select id="categoryFilter"><option value="all">Tüm kategoriler</option></select><label class="sr-only" for="dateFilter">Tarih</label><select id="dateFilter"><option value="all">Tüm tarihler</option><option value="month">Son 30 gün</option><option value="older">30 günden eski</option></select><label class="sr-only" for="sortFilter">Sıralama</label><select id="sortFilter"><option value="newest">En yeni</option><option value="oldest">En eski</option></select></div></section>
+<section class="results-head"><div><h2>Tüm Duyurular</h2><p id="resultCount" aria-live="polite"></p></div><button class="clear-button" id="clearFilters" type="button">Filtreleri temizle</button></section>
+<section id="announcementList" class="announcement-grid" aria-live="polite"></section>
+<div id="emptyState" class="empty-state" hidden><div class="empty-icon">⌕</div><h3>Duyuru bulunamadı</h3><p>Arama kelimesini veya filtreleri değiştirmeyi deneyin.</p><button class="primary-button" id="emptyReset" type="button">Tüm duyuruları göster</button></div>
+</main>
+<footer class="footer"><span>MSB Akademi · Duyurular Merkezi</span><span>Bilgilendirme amaçlı örnek arayüz</span></footer>
+<dialog id="announcementDialog" class="detail-dialog" aria-labelledby="dialogTitle"><form method="dialog"><button class="dialog-close" aria-label="Kapat">×</button></form><div id="dialogCategory" class="category-tag"></div><h2 id="dialogTitle"></h2><div class="dialog-meta" id="dialogMeta"></div><div class="dialog-body" id="dialogBody"></div><div class="dialog-source" id="dialogSource"></div><form method="dialog" class="dialog-actions"><button class="primary-button">Kapat</button></form></dialog>
+<script src="assets/js/announcements.js"></script><script src="assets/js/app.js"></script>
+</body></html>
