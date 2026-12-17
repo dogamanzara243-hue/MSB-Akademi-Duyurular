@@ -1,0 +1,22 @@
+(() => {
+"use strict";
+const items = Array.isArray(window.ANNOUNCEMENTS) ? window.ANNOUNCEMENTS : [];
+const $ = id => document.getElementById(id);
+const list = $("announcementList"), search = $("searchInput"), category = $("categoryFilter"), dateFilter = $("dateFilter"), sort = $("sortFilter"), dialog = $("announcementDialog");
+const dateFmt = new Intl.DateTimeFormat("tr-TR",{day:"2-digit",month:"long",year:"numeric"});
+const dateValue = value => {const d=new Date(value+"T12:00:00");return Number.isNaN(d.getTime())?null:d;};
+const formatDate = value => {const d=dateValue(value);return d?dateFmt.format(d):"Tarih belirtilmedi";};
+const escapeHtml = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function setupCategories(){[...new Set(items.map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"tr")).forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;category.append(o);});}
+function renderPinned(){const item=items.filter(x=>x.pinned).sort((a,b)=>(dateValue(b.date)||0)-(dateValue(a.date)||0))[0];if(!item)return;$("pinnedSection").hidden=false;$("pinnedAnnouncement").innerHTML='<article class="pinned-card"><span class="pinned-label">★ ÖNE ÇIKAN · '+escapeHtml(item.category)+'</span><h3>'+escapeHtml(item.title)+'</h3><p>'+escapeHtml(item.summary)+'</p><button class="text-link" type="button" data-open="'+escapeHtml(item.id)+'">Duyuruyu incele →</button></article>';}
+function filteredItems(){const term=search.value.trim().toLocaleLowerCase("tr"),cutoff=new Date(Date.now()-30*86400000);return items.filter(item=>{const hay=[item.title,item.summary,item.body,item.category].join(" ").toLocaleLowerCase("tr");if(term&&!hay.includes(term))return false;if(category.value!=="all"&&item.category!==category.value)return false;const d=dateValue(item.date);if(dateFilter.value==="month"&&(!d||d<cutoff))return false;if(dateFilter.value==="older"&&(!d||d>=cutoff))return false;return true;}).sort((a,b)=>{const n=(dateValue(a.date)?.getTime()||0)-(dateValue(b.date)?.getTime()||0);return sort.value==="oldest"?n:-n;});}
+function render(){const results=filteredItems();$("resultCount").textContent=results.length+" duyuru listeleniyor";$("emptyState").hidden=results.length!==0;list.hidden=results.length===0;list.innerHTML=results.map(item=>'<article class="announcement-card"><div class="card-top"><span class="category-tag">'+escapeHtml(item.category)+'</span>'+(item.pinned?'<span class="status-tag">★ Öne çıkan</span>':"")+'</div><h3>'+escapeHtml(item.title)+'</h3><p class="summary">'+escapeHtml(item.summary)+'</p><div class="card-bottom"><time class="card-date" datetime="'+escapeHtml(item.date)+'">'+formatDate(item.date)+'</time><button class="text-link" type="button" data-open="'+escapeHtml(item.id)+'">Detayları gör →</button></div></article>').join("");}
+function openDetail(id){const item=items.find(x=>x.id===id);if(!item)return;$("dialogCategory").textContent=item.category||"Duyuru";$("dialogTitle").textContent=item.title||"";$("dialogMeta").textContent=formatDate(item.date)+" · "+(item.status||"Duyuru");$("dialogBody").textContent=item.body||item.summary||"";const source=$("dialogSource");source.replaceChildren();if(item.sourceName){source.append(document.createTextNode("Kaynak: "+item.sourceName));if(item.sourceUrl){source.append(document.createTextNode(" · "));const a=document.createElement("a");a.href=item.sourceUrl;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Kaynağı aç";source.append(a);}}if(typeof dialog.showModal==="function")dialog.showModal();}
+function clearFilters(){search.value="";category.value="all";dateFilter.value="all";sort.value="newest";render();}
+[search,category,dateFilter,sort].forEach(control=>control.addEventListener(control===search?"input":"change",render));
+list.addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openDetail(b.dataset.open);});
+$("pinnedAnnouncement").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openDetail(b.dataset.open);});
+$("clearFilters").addEventListener("click",clearFilters);$("emptyReset").addEventListener("click",clearFilters);
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)){e.preventDefault();search.focus();}});
+$("lastUpdated").textContent="· "+dateFmt.format(new Date());setupCategories();renderPinned();render();
+})();
